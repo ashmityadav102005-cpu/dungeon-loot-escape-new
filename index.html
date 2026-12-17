@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dungeon Loot &amp; Treasure Escape — Fantasy DAA Crawler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Custom Fantasy RPG Vector Artwork Library -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6DC93"/>
+      <stop offset="55%" stop-color="#D4A64A"/>
+      <stop offset="100%" stop-color="#875E1D"/>
+    </linearGradient>
+    <linearGradient id="g-bronze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C98A52"/>
+      <stop offset="100%" stop-color="#693E1B"/>
+    </linearGradient>
+    <linearGradient id="g-oak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5B3921"/>
+      <stop offset="100%" stop-color="#2D1B0F"/>
+    </linearGradient>
+    <linearGradient id="g-cyan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A6E8F3"/>
+      <stop offset="60%" stop-color="#4CA3B3"/>
+      <stop offset="100%" stop-color="#1E5D6B"/>
+    </linearGradient>
+    <radialGradient id="g-portal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DCFFF0"/>
+      <stop offset="45%" stop-color="#57D197"/>
+      <stop offset="100%" stop-color="#0B462E" stop-opacity="0.15"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Guild Crest Logo -->
+  <symbol id="i-crest" viewBox="0 0 40 40">
+    <path d="M20 3L34 8v10c0 9.5-6 15.8-14 19-8-3.2-14-9.5-14-19V8z" fill="#1D1915" stroke="url(#g-gold)" stroke-width="2.2"/>
+    <path d="M20 6.5L30.5 10.5v7.5c0 7.4-4.4 12.6-10.5 15.4C13.9 30.6 9.5 25.4 9.5 18v-7.5z" fill="none" stroke="rgba(235,208,139,0.3)" stroke-width="1"/>
+    <path d="M20 11l7 6-7 11-7-11z" fill="url(#g-gold)" stroke="#4E340C" stroke-width="1.2"/>
+    <path d="M13 17h14M20 11v17" stroke="#6E4912" stroke-width="1" opacity="0.65"/>
+  </symbol>
+
+  <!-- Fallback Explorer Portrait (preserved fallback for player.jpg) -->
+  <symbol id="i-player" viewBox="0 0 32 32">
+    <path d="M6 30c0-9 3.5-14 10-14s10 5 10 14z" fill="#2A4A53" stroke="#D4A64A" stroke-width="1.2"/>
+    <path d="M16 16v14" stroke="#111" stroke-width="1.4"/>
+    <circle cx="16" cy="10" r="5.5" fill="#EBD7B8"/>
+    <path d="M9 10a7 7 0 0114 0c-2-2.6-12-2.6-14 0z" fill="#7D4F24"/>
+    <path d="M24 14l4-4m-3 6l4-4" stroke="#EBD08B" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Whole Relic Chest (0/1 Item) -->
+  <symbol id="i-whole" viewBox="0 0 48 48">
+    <rect x="6" y="18" width="36" height="22" rx="3" fill="url(#g-oak)" stroke="url(#g-gold)" stroke-width="2.2"/>
+    <path d="M7 18c0-6 4-10 17-10s17 4 17 10z" fill="#6D4426" stroke="url(#g-gold)" stroke-width="2.2"/>
+    <rect x="13" y="10" width="4" height="30" fill="url(#g-gold)" opacity="0.85"/>
+    <rect x="31" y="10" width="4" height="30" fill="url(#g-gold)" opacity="0.85"/>
+    <line x1="6" y1="22" x2="42" y2="22" stroke="#EBD08B" stroke-width="2"/>
+    <rect x="20" y="19" width="8" height="9" rx="2" fill="url(#g-gold)" stroke="#3D280A" stroke-width="1.3"/>
+    <circle cx="24" cy="23.5" r="1.6" fill="#2A1A05"/>
+  </symbol>
+
+  <!-- Divisible Alchemical Vessel / Treasure Dust (Fractional Item) -->
+  <symbol id="i-dust" viewBox="0 0 48 48">
+    <path d="M18 7h12l-2.8 6.8C34 17.5 38 24.5 36.5 37.5H11.5C10 24.5 14 17.5 20.8 13.8z" fill="#182D34" stroke="url(#g-gold)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M13 28.5c4-2 7 1.5 11 0s7-2 11 0l-.8 7.5H13.8z" fill="url(#g-cyan)" opacity="0.9"/>
+    <rect x="16" y="5" width="16" height="4" rx="1.5" fill="url(#g-gold)" stroke="#422C0B" stroke-width="1.2"/>
+    <circle cx="20" cy="23" r="1.7" fill="#EBD08B"/>
+    <circle cx="27" cy="20" r="1.4" fill="#A6E8F3"/>
+    <circle cx="25" cy="26" r="1.2" fill="#EBD08B"/>
+  </symbol>
+
+  <!-- Arcane Emerald Exit Portal -->
+  <symbol id="i-exit" viewBox="0 0 48 48">
+    <path d="M9 42V20a15 15 0 0130 0v22z" fill="#1A2621" stroke="#4D5B53" stroke-width="2.5"/>
+    <path d="M13 42V21a11 11 0 0122 0v21z" fill="#0B2E20" stroke="#2EA06C" stroke-width="1.8"/>
+    <ellipse cx="24" cy="26" rx="7.5" ry="12" fill="url(#g-portal)"/>
+    <ellipse cx="24" cy="26" rx="3.2" ry="6.5" fill="#E7FFF4" opacity="0.9"/>
+  </symbol>
+
+  <!-- UI Icons -->
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4l15 8-15 8z" fill="currentColor"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5.5 9.5A2 2 0 006.2 20h11.6a2 2 0 001.7-2.5L14 8V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 15v4M8 20h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.3M12 19.2v2.3M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.3-5.6L4 8.8M4 4v5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- Header Navigation Bar -->
+<header class="top-bar">
+  <div class="brand">
+    <svg class="brand-crest" aria-hidden="true"><use href="#i-crest"/></svg>
+    <div class="brand-title">
+      <h1>Dungeon Loot &amp; Treasure Escape</h1>
+      <div class="brand-sub">Fantasy Crawler &amp; DAA Strategy Forge</div>
+    </div>
+  </div>
+
+  <nav class="main-nav" role="tablist" aria-label="Main sections">
+    <button class="nav-tab" role="tab" id="tabPlay" data-view="play" aria-selected="true" type="button">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-play"/></svg> Dungeon
+    </button>
+    <button class="nav-tab" role="tab" id="tabMap" data-view="map" aria-selected="false" type="button">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-map"/></svg> Adventure Map
+    </button>
+    <button class="nav-tab" role="tab" id="tabLab" data-view="lab" aria-selected="false" type="button">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-lab"/></svg> Algorithm Lab
+    </button>
+    <button class="nav-tab" role="tab" id="tabAnalytics" data-view="analytics" aria-selected="false" type="button">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-chart"/></svg> Analytics
+    </button>
+    <button class="nav-tab" role="tab" id="tabAchievements" data-view="achievements" aria-selected="false" type="button">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-trophy"/></svg> Achievements
+    </button>
+  </nav>
+
+  <div class="bar-controls">
+    <div class="header-status" id="headerProgress">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="hdrLevelBadge">Level 1</span>
+      <span class="muted">·</span>
+      <span id="hdrClearBadge" class="num">0/4 Cleared</span>
+    </div>
+    <label class="sr-only" for="levelSelect" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Quick Level Select</label>
+    <select id="levelSelect" aria-label="Select level"></select>
+    <button id="restartBtn" class="btn sm" type="button" title="Restart current dungeon">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-restart"/></svg> Restart
+    </button>
+    <button id="muteBtn" class="btn sm ghost" type="button" aria-pressed="false" title="Toggle sound effects">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-sound"/></svg> <span id="muteLabel">Sound On</span>
+    </button>
+    <button id="settingsBtn" class="btn sm icon-btn" type="button" title="Open settings" aria-label="Settings">
+      <svg class="ic-sm" aria-hidden="true"><use href="#i-gear"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="app-shell">
+
+  <!-- VIEW 1: MAIN DUNGEON GAME SCREEN -->
+  <section id="view-play" class="view-panel" role="tabpanel" aria-labelledby="tabPlay">
+    <div class="play-layout">
+
+      <!-- Central Dungeon Viewport -->
+      <div class="board-stage">
+        <div class="dungeon-banner-strip">
+          <div>
+            <span class="realm-label" id="boardRealm">Sunless Vestibule</span>
+            <span class="muted small" id="boardChestCount"> · 3 chests remaining</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge" id="boardDifficulty">Apprentice</span>
+            <button id="openLabFromGame" class="chip gold-chip" type="button">Inspect in Lab</button>
+          </div>
+        </div>
+
+        <div class="dungeon-frame">
+          <div id="grid" class="grid" role="grid" aria-label="Dungeon tactical map"></div>
+        </div>
+
+        <p id="toast" class="toast-bar" role="status" aria-live="polite"></p>
+
+        <!-- Mobile / Touch Directional Pad -->
+        <div class="touch-pad" aria-label="Touch movement controls">
+          <button class="btn dpad-btn up" data-dir="UP" type="button" aria-label="Move North">&#9650;</button>
+          <button class="btn dpad-btn left" data-dir="LEFT" type="button" aria-label="Move West">&#9664;</button>
+          <button class="btn dpad-btn down" data-dir="DOWN" type="button" aria-label="Move South">&#9660;</button>
+          <button class="btn dpad-btn right" data-dir="RIGHT" type="button" aria-label="Move East">&#9654;</button>
+        </div>
+
+        <ul class="legend" aria-label="Dungeon legend">
+          <li>
+            <span class="avatar-sm"><img class="face" id="legendFace" src="player.jpg" alt=""></span>
+            Explorer (You)
+          </li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-whole"/></svg> Whole Relic (0/1)</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-dust"/></svg> Divisible Treasure (%)</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg> Exit Portal</li>
+        </ul>
+        <p class="note small" style="text-align:center">
+          Navigate with <b>Arrow Keys</b>, <b>WASD</b>, adjacent floor clicks, or touch controls. Loot wisely and escape before moves run out.
+        </p>
+      </div>
+
+      <!-- Right Sidebar: Player HUD, Objectives & RPG Inventory -->
+      <aside class="hud-sidebar" aria-label="Adventurer status and inventory">
+
+        <!-- Hero & Status Panel -->
+        <section class="rpg-panel" id="hud">
+          <div class="hero-row">
+            <div class="hero-avatar" id="hudAvatarBox">
+              <svg aria-hidden="true"><use href="#i-player"/></svg>
+              <img id="hudFaceImg" src="player.jpg" alt="Adventurer portrait">
+            </div>
+            <div class="hero-meta">
+              <h2 id="hudLevel">Level 1: Fractional Dungeon</h2>
+              <div class="sub-tags">
+                <span class="badge" id="hudDiffBadge">Apprentice</span>
+                <span class="badge stone" id="hudRunProgress">0% Explored</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="hudDesc" class="note" style="margin-top:10px"></p>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span class="label">Moves Remaining</span>
+              <span class="pill" id="movePill"><strong id="hudMoves">40 / 40</strong></span>
+            </div>
+            <div class="stat-box">
+              <span class="label">Loot Score</span>
+              <strong id="hudScore" class="val gold">0</strong>
+            </div>
+          </div>
+
+          <div class="capacity-head">
+            <span>Satchel Capacity</span>
+            <span id="hudWeight" class="num">0 / 10 kg</span>
+          </div>
+          <div class="meter" role="progressbar" aria-label="Backpack weight capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
+            <div id="meterFill"></div>
+            <div id="meterPreview"></div>
+          </div>
+          <div class="cap-sub">
+            <span id="hudRemainingCap" class="num">10 kg free</span>
+            <span id="hudCapPct" class="num">0% full</span>
+          </div>
+        </section>
+
+        <!-- Mission Objectives Panel -->
+        <section class="rpg-panel slate" aria-label="Mission objectives">
+          <div class="panel-heading">
+            <h3>Mission Objectives</h3>
+            <span class="badge emerald" id="objProgressBadge">0 / 3</span>
+          </div>
+          <ul class="objectives-list" id="objectivesList">
+            <li id="objLoot"><span class="obj-check"></span><span>Collect valuable treasure (score &gt; 0)</span></li>
+            <li id="objMoves"><span class="obj-check"></span><span>Stay within move limit</span></li>
+            <li id="objExit"><span class="obj-check"></span><span>Reach the Emerald Exit Portal</span></li>
+          </ul>
+          <p id="routeHintBanner" class="note small" style="margin-top:10px" hidden></p>
+        </section>
+
+        <!-- RPG Satchel / Inventory Panel -->
+        <section class="rpg-panel" aria-label="Collected inventory">
+          <div class="panel-heading">
+            <h3>Adventurer Satchel</h3>
+            <span class="badge stone num" id="invCountBadge">0 items</span>
+          </div>
+          <ul id="hudItems" class="items-list"></ul>
+        </section>
+
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ADVENTURE MAP (LEVEL SELECTION) -->
+  <section id="view-map" class="view-panel" role="tabpanel" aria-labelledby="tabMap" hidden>
+    <div class="section-hero">
+      <div>
+        <h2>Expedition Adventure Map</h2>
+        <p>Select a subterranean stronghold to raid. Each realm tests a distinct combinatorial knapsack and shortest-path strategy.</p>
+      </div>
+      <div class="badge emerald" id="mapSummaryBadge">0 / 4 Realms Cleared</div>
+    </div>
+    <div id="levelMapGrid" class="map-grid"></div>
+  </section>
+
+  <!-- VIEW 3: INTERACTIVE ALGORITHM LAB -->
+  <section id="view-lab" class="view-panel" role="tabpanel" aria-labelledby="tabLab" hidden>
+    <div class="section-hero">
+      <div>
+        <h2>Algorithm Strategy Lab</h2>
+        <p>Inspect authentic solver execution step-by-step using the live Greedy, 0/1 + Fractional Mixed DP, and Held-Karp Route Planner engines.</p>
+      </div>
+    </div>
+
+    <div class="rpg-panel" style="margin-bottom:18px">
+      <div class="lab-toolbar">
+        <div class="lab-controls-group">
+          <label class="small muted" for="labSourceSelect">Input Scenario:</label>
+          <select id="labSourceSelect"></select>
+          <label class="small muted" for="labModeSelect">Route Constraint:</label>
+          <select id="labModeSelect">
+            <option value="route">Route-Constrained (BFS + Held-Karp Moves)</option>
+            <option value="classic">Classic Knapsack (Capacity Only)</option>
+          </select>
+        </div>
+        <div class="lab-controls-group">
+          <button id="labRebuildBtn" class="btn primary sm" type="button">Recompute Solvers</button>
+        </div>
+      </div>
+
+      <!-- Optional Custom Sandbox Builder -->
+      <details id="labSandboxDetails">
+        <summary class="small gold" style="cursor:pointer;user-select:none">Customize Sandbox Items &amp; Capacity</summary>
+        <div class="sandbox-form" style="margin-top:10px">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <label class="small">Capacity (kg): <input id="sbCapacity" type="number" min="1" max="100" step="1" value="10" style="width:80px"></label>
+            <input id="sbName" type="text" placeholder="Treasure Name" style="width:150px">
+            <select id="sbType">
+              <option value="WHOLE">WHOLE (0/1)</option>
+              <option value="DIVISIBLE">DIVISIBLE (%)</option>
+            </select>
+            <label class="small">Wt: <input id="sbWeight" type="number" min="1" max="50" step="0.5" value="4" style="width:70px"></label>
+            <label class="small">Val: <input id="sbValue" type="number" min="0" max="500" step="1" value="20" style="width:70px"></label>
+            <button id="sbAddBtn" class="btn sm" type="button">Add Item</button>
+            <button id="sbApplyBtn" class="btn sm emerald" type="button">Run Custom Sandbox</button>
+          </div>
+          <div id="sbItemsList" class="pills"></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="subtabs" role="tablist" aria-label="Algorithm Lab sections">
+      <button class="subtab-btn" role="tab" id="subGreedy" data-labtab="greedy" aria-selected="true" type="button">A. Greedy Visualizer</button>
+      <button class="subtab-btn" role="tab" id="subDP" data-labtab="dp" aria-selected="false" type="button">B. Dynamic Programming Table</button>
+      <button class="subtab-btn" role="tab" id="subCompare" data-labtab="compare" aria-selected="false" type="button">C. Greedy vs DP Comparison</button>
+    </div>
+
+    <div id="labGreedyView"></div>
+    <div id="labDPView" hidden></div>
+    <div id="labCompareView" hidden></div>
+  </section>
+
+  <!-- VIEW 4: PERFORMANCE ANALYTICS -->
+  <section id="view-analytics" class="view-panel" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
+    <div class="section-hero">
+      <div>
+        <h2>Performance &amp; Complexity Analytics</h2>
+        <p>Empirical browser micro-benchmarks (warm-up pass + median of repeated solver runs) contrasted against formal asymptotic complexity.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="analyticsLevelSelect" aria-label="Select level for analytics"></select>
+        <button id="runBenchmarkBtn" class="btn primary sm" type="button">Re-Run Benchmark (25x Median)</button>
+      </div>
+    </div>
+    <div id="analyticsRoot"></div>
+  </section>
+
+  <!-- VIEW 5: ACHIEVEMENTS -->
+  <section id="view-achievements" class="view-panel" role="tabpanel" aria-labelledby="tabAchievements" hidden>
+    <div class="section-hero">
+      <div>
+        <h2>Hall of Deeds &amp; Achievements</h2>
+        <p>Real gameplay milestones earned by outsmarting Greedy traps, optimizing knapsack capacity, and studying DAA solvers.</p>
+      </div>
+      <div class="badge" id="achCounterBadge">0 / 8 Unlocked</div>
+    </div>
+    <div id="achievementsGrid" class="ach-grid"></div>
+  </section>
+
+</main>
+
+<!-- TREASURE DISCOVERY MODAL -->
+<div id="chestOverlay" class="overlay" hidden>
+  <section class="modal" id="chestPanel" role="dialog" aria-modal="true" aria-labelledby="cName" hidden>
+    <div class="chest-showcase" id="chestShowcase">
+      <div class="chest-art">
+        <svg id="cIcon" aria-hidden="true"><use href="#i-whole"/></svg>
+      </div>
+      <div class="chest-title">
+        <h2 id="cName">Treasure Chest</h2>
+        <span id="cType" class="badge" style="margin-top:4px">WHOLE (0/1)</span>
+        <p id="cDesc" class="chest-desc"></p>
+      </div>
+    </div>
+
+    <dl class="facts-grid">
+      <div><dt>Item Weight</dt><dd id="cWeight" class="num">0 kg</dd></div>
+      <div><dt>Total Value</dt><dd id="cValue" class="num gold">0 pts</dd></div>
+      <div><dt>Value / Weight</dt><dd id="cRatio" class="num cyan">0 /kg</dd></div>
+      <div><dt>Satchel Used</dt><dd id="cSatchel" class="num">0 / 10 kg</dd></div>
+      <div><dt>Room Left</dt><dd id="cRoom" class="num emerald">10 kg</dd></div>
+      <div><dt>Potential Score</dt><dd id="cPotential" class="num gold">0 pts</dd></div>
+    </dl>
+
+    <div id="cRuleBox" class="rule-callout"></div>
+
+    <!-- Divisible Controls -->
+    <div id="scoopBox" class="scoop-panel" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <label for="scoopPctRange" class="small"><b>Scoop Percentage</b> (up to <span id="scoopMaxPct">100%</span> / <span id="scoopMax">0 kg</span>)</label>
+        <span id="scoopPctLabel" class="badge cyan num">100%</span>
+      </div>
+      <input id="scoopPctRange" type="range" min="0" max="100" step="1" value="100" aria-label="Scoop percentage slider">
+      <div class="scoop-controls">
+        <label class="small" for="scoopInput">Weight (kg):</label>
+        <input id="scoopInput" type="number" min="0" max="10" step="0.1" value="0" inputmode="decimal" style="width:92px">
+        <button id="scoop25Btn" class="chip" type="button">25%</button>
+        <button id="scoop50Btn" class="chip" type="button">50%</button>
+        <button id="scoopMaxBtn" class="chip gold-chip" type="button">Max Fit</button>
+      </div>
+      <div class="scoop-preview-row">
+        <div><span>Scoop Weight</span><b id="scoopPrevWeight">0 kg</b></div>
+        <div><span>Score Gained</span><b id="scoopPrevScore" class="gold">+0 pts</b></div>
+        <div><span>Satchel Left After</span><b id="scoopPrevRoom" class="emerald">0 kg</b></div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="skipBtn" class="btn ghost" type="button">Skip Chest</button>
+      <button id="scoopBtn" class="btn emerald" type="button" hidden>Scoop Portion</button>
+      <button id="takeBtn" class="btn primary" type="button">Take Full</button>
+    </div>
+    <p id="cNote" class="note small" style="margin-top:8px" role="status"></p>
+  </section>
+</div>
+
+<!-- END-OF-RUN MODAL -->
+<div id="endOverlay" class="overlay" hidden>
+  <div class="modal wide" id="endPanel" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div id="endBanner" class="end-banner">
+      <h2 id="endTitle">Run Complete</h2>
+      <p id="endReason"></p>
+    </div>
+
+    <div id="cmp" class="cmp-grid"></div>
+    <p id="rVerdict" style="font-weight:700;margin-top:14px;font-size:1rem"></p>
+
+    <div class="insight-box">
+      <h3>Algorithmic Post-Mortem</h3>
+      <p id="rInsight"></p>
+      <p id="rTable" class="num small muted" style="margin-top:6px"></p>
+    </div>
+
+    <div id="endAchievementsBox" class="insight-box" style="border-color:rgba(212,166,74,0.45);background:rgba(127,93,32,0.14)" hidden>
+      <h3 class="gold">New Achievements Unlocked</h3>
+      <div id="endAchievementsList" class="pills"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="endLabBtn" class="btn ghost" type="button">Inspect in Algorithm Lab</button>
+      <button id="endRestart" class="btn" type="button">Restart Level</button>
+      <button id="endNext" class="btn primary" type="button">Next Level</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsOverlay" class="overlay" hidden>
+  <section class="modal" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-close-row">
+      <h2 id="settingsTitle">Expedition Settings</h2>
+      <button id="closeSettingsBtn" class="btn sm ghost" type="button" aria-label="Close settings">Close</button>
+    </div>
+
+    <div class="setting-row">
+      <label for="setSound">
+        <strong>Sound Effects</strong>
+        <small>Web Audio chimes for footsteps, chests, scoops, and victory fanfare</small>
+      </label>
+      <input id="setSound" type="checkbox" checked aria-label="Sound Effects">
+    </div>
+
+    <div class="setting-row">
+      <label for="setAnimations">
+        <strong>Visual Animations</strong>
+        <small>Smooth token movement, exit portal swirl, and torch flicker</small>
+      </label>
+      <input id="setAnimations" type="checkbox" checked aria-label="Visual Animations">
+    </div>
+
+    <div class="setting-row">
+      <label for="setReducedMotion">
+        <strong>Motion Preference</strong>
+        <small>Respect OS preference or force reduced motion</small>
+      </label>
+      <select id="setReducedMotion" aria-label="Motion Preference">
+        <option value="auto">System Default</option>
+        <option value="reduce">Always Reduce Motion</option>
+        <option value="full">Full Motion</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <label for="setTorchlight">
+        <strong>Torchlight Atmosphere</strong>
+        <small>Subtle warm ambient dungeon vignette and wall sconce glow</small>
+      </label>
+      <input id="setTorchlight" type="checkbox" checked aria-label="Torchlight Atmosphere">
+    </div>
+
+    <div class="setting-row">
+      <label for="setTouchPad">
+        <strong>Always Show Touch D-Pad</strong>
+        <small>Display directional movement buttons even on desktop screens</small>
+      </label>
+      <input id="setTouchPad" type="checkbox" aria-label="Always Show Touch D-Pad">
+    </div>
+
+    <div class="setting-row">
+      <label for="setRouteHints">
+        <strong>Show Route &amp; Optimal Hints</strong>
+        <small>Display shortest escape move distance on the Objectives panel</small>
+      </label>
+      <input id="setRouteHints" type="checkbox" aria-label="Show Route and Optimal Hints">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>Reset Saved Progress</strong>
+        <small>Clears level completions, best scores, and unlocked achievements</small>
+      </div>
+      <button id="resetProgressBtn" class="btn sm danger" type="button">Reset Data</button>
+    </div>
+  </section>
+</div>
+
+<script src="levels.js"></script>
+<script src="greedy.js"></script>
+<script src="dp.js"></script>
+<script src="grid.js"></script>
+<script src="storage.js"></script>
+<script src="sfx.js"></script>
+<script src="analytics.js"></script>
+<script src="lab.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
