@@ -294,6 +294,6 @@ node tests/run-tests.js
 - **Ashmit Yadav** ([ashmityadav102005-cpu](https://github.com/ashmityadav102005-cpu) · `ashmityadav102005@gmail.com`)
 - **Lakshya Bhatodra**
 - **Abhijeet Singh**
-
+- **Amay Namdev**
 ### Acknowledgements
 Built as a Design & Analysis of Algorithms (DAA) and interactive web engineering project using standard browser APIs (`HTML5 Audio`, `Web Audio API`, `localStorage`, `Performance API`), inline SVG artwork, [Google Fonts](https://fonts.google.com/) (`Cinzel`, `Plus Jakarta Sans`, `JetBrains Mono`), and CC0-1.0 public-domain instrumental audio (`last-call-in-c-minor` via [`btahir/open-lofi`](https://github.com/btahir/open-lofi)) mastered for seamless looping.
