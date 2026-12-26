@@ -18,9 +18,9 @@
     },
     {
       id: "optimal_collector",
-      title: "Optimal Collector",
+      title: "Master Loot Collector",
       tier: "Gold",
-      desc: "Match the Dynamic Programming optimal loot score on any realm.",
+      desc: "Match the Smart Treasure Hunt's highest possible score in any dungeon.",
       check: function (data) {
         return Object.keys(data.levelRecords).some(function (k) { return data.levelRecords[k].optimalCleared; });
       }
@@ -29,7 +29,7 @@
       id: "perfect_escape",
       title: "Perfect Escape",
       tier: "Gold",
-      desc: "Match the DP optimal score with at least 25% of moves remaining.",
+      desc: "Match the top treasure score while keeping at least 25% of your moves spare.",
       check: function (data, ctx) {
         if (ctx && ctx.won && ctx.matchedOptimal && ctx.maxMoves > 0 && (ctx.movesLeft / ctx.maxMoves) >= 0.25) return true;
         return !!data.achievements.perfect_escape;
@@ -37,18 +37,18 @@
     },
     {
       id: "greedy_challenger",
-      title: "Greedy Challenger",
+      title: "Smart Strategist",
       tier: "Emerald",
-      desc: "Outscore the Greedy heuristic on a Greedy-trap realm.",
+      desc: "Outscore the Quick Treasure Hunt on a tricky multi-chest vault.",
       check: function (data) {
         return Object.keys(data.levelRecords).some(function (k) { return data.levelRecords[k].beatGreedy; });
       }
     },
     {
       id: "efficient_explorer",
-      title: "Efficient Explorer",
+      title: "Swift Explorer",
       tier: "Bronze",
-      desc: "Escape a dungeon with at least 50% of your move budget left.",
+      desc: "Reach the exit portal with at least half of your starting moves remaining.",
       check: function (data, ctx) {
         if (ctx && ctx.won && ctx.maxMoves > 0 && (ctx.movesLeft / ctx.maxMoves) >= 0.5) return true;
         var levels = root.DUNGEON_LEVELS || [];
@@ -62,14 +62,14 @@
       id: "treasure_hunter",
       title: "Treasure Hunter",
       tier: "Gold",
-      desc: "Amass 100 or more cumulative loot points across successful escapes.",
+      desc: "Collect 100 or more cumulative treasure points across successful escapes.",
       check: function (data) { return data.stats.cumulativeScore >= 100; }
     },
     {
       id: "master_strategist",
-      title: "Master Strategist",
+      title: "Grand Vault Champion",
       tier: "Mythic",
-      desc: "Achieve DP-optimal escapes across every realm on the Adventure Map.",
+      desc: "Achieve the Smart Treasure Hunt's top score in every dungeon realm.",
       check: function (data) {
         var levels = root.DUNGEON_LEVELS || [];
         return levels.length > 0 && levels.every(function (lv) {
@@ -80,9 +80,9 @@
     },
     {
       id: "algorithm_scholar",
-      title: "Algorithm Scholar",
+      title: "Curious Explorer",
       tier: "Cyan",
-      desc: "Inspect both the Greedy and Dynamic Programming visualizers in the Algorithm Lab.",
+      desc: "Peek inside both Quick Treasure Hunt and Smart Treasure Hunt guides in Behind the Game.",
       check: function (data) {
         return !!(data.stats.greedyVisitedInLab && data.stats.dpVisitedInLab);
       }

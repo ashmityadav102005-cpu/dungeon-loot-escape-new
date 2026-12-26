@@ -10,6 +10,8 @@
   var DEFAULT_DATA = {
     settings: {
       soundEnabled: true,
+      musicEnabled: true,
+      musicVolume: 0.18,
       animationsEnabled: true,
       reducedMotion: "auto", // "auto" | "reduce" | "full"
       torchlightEnabled: true,
@@ -25,11 +27,21 @@
       cumulativeScore: 0,
       greedyVisitedInLab: false,
       dpVisitedInLab: false,
-      compareVisitedInLab: false
+      compareVisitedInLab: false,
+      tutorialCompleted: false
     }
   };
 
   var memoryFallback = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+  function sanitizeSettings(s) {
+    var v = s.musicVolume;
+    s.musicVolume = (typeof v === "number" && isFinite(v))
+      ? Math.max(0, Math.min(1, Math.round(v * 100) / 100))
+      : DEFAULT_DATA.settings.musicVolume;
+    s.musicEnabled = s.musicEnabled !== false;
+    return s;
+  }
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -41,7 +53,7 @@
       if (!raw) return clone(memoryFallback);
       var parsed = JSON.parse(raw);
       return {
-        settings: Object.assign({}, DEFAULT_DATA.settings, parsed.settings || {}),
+        settings: sanitizeSettings(Object.assign({}, DEFAULT_DATA.settings, parsed.settings || {})),
         levelRecords: parsed.levelRecords || {},
         achievements: parsed.achievements || {},
         stats: Object.assign({}, DEFAULT_DATA.stats, parsed.stats || {})
@@ -67,6 +79,7 @@
   function updateSettings(patch) {
     var data = load();
     Object.assign(data.settings, patch || {});
+    sanitizeSettings(data.settings);
     save(data);
     return data.settings;
   }
@@ -133,6 +146,17 @@
     return data;
   }
 
+  function isTutorialCompleted() {
+    return !!load().stats.tutorialCompleted;
+  }
+
+  function setTutorialCompleted(done) {
+    var data = load();
+    data.stats.tutorialCompleted = !!done;
+    save(data);
+    return data;
+  }
+
   function getFullData() {
     return load();
   }
@@ -161,6 +185,8 @@
     getAllLevelRecords: getAllLevelRecords,
     recordRunResult: recordRunResult,
     markLabUsage: markLabUsage,
+    isTutorialCompleted: isTutorialCompleted,
+    setTutorialCompleted: setTutorialCompleted,
     getFullData: getFullData,
     unlockAchievement: unlockAchievement,
     resetAll: resetAll

@@ -13,9 +13,12 @@
     {
       id: 1,
       name: "Level 1: Fractional Dungeon",
+      playerTitle: "Level 1: The Sunless Vestibule",
       difficulty: "Apprentice",
+      playerDifficulty: "Easy",
       realm: "Sunless Vestibule",
       description: "Everything here is worth scooping. Greedy by value/weight ratio is optimal when items can be split.",
+      playerDesc: "A welcoming first vault! Grab the Golden Sword and scoop Magic Potion or Diamond Dust to fill your bag before reaching the exit.",
       rows: 10,
       cols: 10,
       grid: [
@@ -43,9 +46,12 @@
     {
       id: 2,
       name: "Level 2: Greedy Trap Vault",
+      playerTitle: "Level 2: The Twin-Chest Vault",
       difficulty: "Tactician",
-      realm: "Vault of False Ratios",
+      playerDifficulty: "Medium",
+      realm: "Vault of Twin Riches",
       description: "Three whole-only chests. The best ratio is a trap: Greedy grabs it and has no room left for the better pair.",
+      playerDesc: "Watch out! Taking the biggest chest first leaves no space for the two matching chests that are worth more together.",
       rows: 10,
       cols: 10,
       grid: [
@@ -73,9 +79,12 @@
     {
       id: 3,
       name: "Level 3: Alchemist's Citadel",
+      playerTitle: "Level 3: The Alchemist's Citadel",
       difficulty: "Archmage",
-      realm: "Mixed-Knapsack Sanctum",
+      playerDifficulty: "Challenging",
+      realm: "Alchemist's Sanctum",
       description: "Whole relics and divisible powders collide. Dynamic Programming pairs whole relics cleanly and fills the remainder with dust.",
+      playerDesc: "Relics and potion dust mix here! Combine the two medium relics and scoop Moonstone Powder into the leftover space.",
       rows: 10,
       cols: 10,
       grid: [
@@ -104,9 +113,12 @@
     {
       id: 4,
       name: "Level 4: Gauntlet of Time",
+      playerTitle: "Level 4: The Race Against Time",
       difficulty: "Grandmaster",
-      realm: "Route-Constrained Catacombs",
+      playerDifficulty: "Expert",
+      realm: "Timebound Catacombs",
       description: "Moves are scarce. The prized northern relic steals your escape time—Held-Karp route planning reveals the richer southern passage.",
+      playerDesc: "Moves are tight! Detouring north for one prized relic drains your steps — the central & lower vaults hold a richer haul along a shorter path.",
       rows: 11,
       cols: 11,
       grid: [

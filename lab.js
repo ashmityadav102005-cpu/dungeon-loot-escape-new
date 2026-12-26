@@ -9,7 +9,7 @@
   var EPS = 1e-6;
 
   var state = {
-    activeTab: "greedy",
+    activeTab: "compare",
     sourceKey: "level:0", // "level:<idx>" | "sandbox"
     routeMode: "route",   // "route" | "classic"
     sandboxCap: 10,
@@ -544,7 +544,7 @@
 
         '<div class="cmp-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:16px">' +
           '<div class="cmp-card greedy">' +
-            '<h3>Greedy Strategy</h3><strong class="big-score">' + fmt(gScore) + ' pts</strong>' +
+            '<h3>Quick Treasure Hunt (Greedy)</h3><strong class="big-score">' + fmt(gScore) + ' pts</strong>' +
             '<div class="kv-row"><span>Weight Used</span><b>' + fmt(greedy.totalWeight) + " / " + sc.capacity + ' kg</b></div>' +
             '<div class="kv-row"><span>Remaining Cap</span><b>' + fmt(greedy.remainingCapacity) + ' kg</b></div>' +
             '<div class="kv-row"><span>Median Runtime</span><b>' + root.DungeonAnalytics.fmtMs(gBench.medianMs) + '</b></div>' +
@@ -553,7 +553,7 @@
             '<div class="pills">' + pillsHtml(greedy.pickedItems) + "</div>" +
           "</div>" +
           '<div class="cmp-card dp">' +
-            '<h3>Dynamic Programming</h3><strong class="big-score">' + (dp.maxScore != null ? fmt(dScore) + " pts" : "Unsupported") + '</strong>' +
+            '<h3>Smart Treasure Hunt (Dynamic Programming)</h3><strong class="big-score">' + (dp.maxScore != null ? fmt(dScore) + " pts" : "Unsupported") + '</strong>' +
             '<div class="kv-row"><span>Weight Used</span><b>' + fmt(dp.totalWeight) + " / " + sc.capacity + ' kg</b></div>' +
             '<div class="kv-row"><span>Remaining Cap</span><b>' + fmt(dp.remainingCapacity) + ' kg</b></div>' +
             '<div class="kv-row"><span>Median Runtime</span><b>' + root.DungeonAnalytics.fmtMs(dBench.medianMs) + '</b></div>' +
@@ -571,13 +571,15 @@
   }
 
   function renderActiveTab() {
-    if (root.DungeonStorage) {
+    var behindEl = $("view-behind");
+    if (behindEl && !behindEl.hidden && root.DungeonStorage) {
       root.DungeonStorage.markLabUsage(state.activeTab);
       if (root.DungeonAnalytics) root.DungeonAnalytics.evaluateAchievements({});
     }
     $("labGreedyView").hidden = state.activeTab !== "greedy";
     $("labDPView").hidden = state.activeTab !== "dp";
     $("labCompareView").hidden = state.activeTab !== "compare";
+    if ($("labAnalyticsView")) $("labAnalyticsView").hidden = state.activeTab !== "analytics";
 
     document.querySelectorAll(".subtab-btn[data-labtab]").forEach(function (b) {
       b.setAttribute("aria-selected", String(b.getAttribute("data-labtab") === state.activeTab));
@@ -585,6 +587,7 @@
 
     if (state.activeTab === "greedy") renderGreedy();
     else if (state.activeTab === "dp") renderDP();
+    else if (state.activeTab === "analytics" && root.DungeonAnalytics) root.DungeonAnalytics.renderAnalyticsView();
     else renderCompare();
   }
 

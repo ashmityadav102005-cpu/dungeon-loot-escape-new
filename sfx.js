@@ -8,14 +8,14 @@
   var muted = false;
 
   var PRESETS = {
-    step: [[190, 0, 0.045, "triangle", 0.035], [140, 0.02, 0.035, "sine", 0.02]],
-    bump: [[95, 0, 0.13, "sawtooth", 0.06], [70, 0.05, 0.1, "triangle", 0.04]],
-    chest: [[440, 0, 0.08, "triangle", 0.045], [554, 0.07, 0.1, "triangle", 0.045]],
-    loot: [[659, 0, 0.09, "triangle", 0.05], [880, 0.07, 0.14, "triangle", 0.05], [1174, 0.14, 0.16, "sine", 0.04]],
-    scoop: [[587, 0, 0.07, "sine", 0.04], [784, 0.06, 0.09, "sine", 0.04], [1046, 0.11, 0.12, "triangle", 0.035]],
-    win: [[523, 0, 0.14, "triangle", 0.055], [659, 0.11, 0.14, "triangle", 0.055], [784, 0.22, 0.16, "triangle", 0.06], [1047, 0.34, 0.34, "triangle", 0.065]],
-    lose: [[293, 0, 0.22, "sawtooth", 0.05], [233, 0.18, 0.24, "sawtooth", 0.045], [164, 0.36, 0.42, "sawtooth", 0.045]],
-    achievement: [[659, 0, 0.09, "sine", 0.045], [880, 0.08, 0.11, "sine", 0.05], [1318, 0.16, 0.25, "triangle", 0.055]]
+    step: [[220, 0, 0.045, "triangle", 0.06], [155, 0.02, 0.035, "sine", 0.035]],
+    bump: [[105, 0, 0.13, "sawtooth", 0.095], [75, 0.05, 0.11, "triangle", 0.065]],
+    chest: [[440, 0, 0.08, "triangle", 0.085], [554, 0.07, 0.11, "triangle", 0.085]],
+    loot: [[659, 0, 0.09, "triangle", 0.09], [880, 0.07, 0.14, "triangle", 0.09], [1174, 0.14, 0.16, "sine", 0.075]],
+    scoop: [[587, 0, 0.07, "sine", 0.08], [784, 0.06, 0.09, "sine", 0.08], [1046, 0.11, 0.13, "triangle", 0.07]],
+    win: [[523, 0, 0.14, "triangle", 0.095], [659, 0.11, 0.14, "triangle", 0.095], [784, 0.22, 0.16, "triangle", 0.105], [1047, 0.34, 0.34, "triangle", 0.115]],
+    lose: [[293, 0, 0.22, "sawtooth", 0.085], [233, 0.18, 0.24, "sawtooth", 0.08], [164, 0.36, 0.42, "sawtooth", 0.08]],
+    achievement: [[659, 0, 0.09, "sine", 0.085], [880, 0.08, 0.11, "sine", 0.09], [1318, 0.16, 0.25, "triangle", 0.10]]
   };
 
   function beep(freq, start, dur, type, vol) {
@@ -36,6 +36,10 @@
   function play(name) {
     if (muted || !PRESETS[name]) return;
     try {
+      if ((name === "win" || name === "lose" || name === "achievement") &&
+          root.DungeonMusic && typeof root.DungeonMusic.duck === "function") {
+        root.DungeonMusic.duck(650);
+      }
       var AC = root.AudioContext || root.webkitAudioContext;
       if (!AC) return;
       ctx = ctx || new AC();
