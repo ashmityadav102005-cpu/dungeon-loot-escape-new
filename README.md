@@ -5,7 +5,7 @@
 [![Algorithms](https://img.shields.io/badge/Algorithms-Greedy%20%C2%B7%20Mixed%20DP%20%C2%B7%20BFS%20%C2%B7%20Held--Karp-4ca3b3?style=flat-square)](https://github.com/ashmityadav102005-cpu/dungeon-loot-escape-new)
 [![Tests](https://img.shields.io/badge/Tests-19%20Passing%20(Node.js)-2ea06c?style=flat-square)](tests/run-tests.js)
 
-An interactive **Fantasy RPG Dungeon Crawler** combined with a **Design & Analysis of Algorithms (DAA) Strategy Lab**. Navigate stone-masonry vaults, loot indivisible relics and divisible alchemical treasures under strict backpack weight and move-count limits, and inspect live **Greedy**, **Mixed 0/1 + Fractional Dynamic Programming**, **BFS Shortest-Path**, and **Held-Karp Bitmask TSP** solvers directly against your own gameplay.
+An interactive, player-friendly **Fantasy RPG Dungeon Crawler** powered underneath by a **Design & Analysis of Algorithms (DAA)** optimization engine. Explore dark stone vaults, pack whole relics or 25%/50%/75% scoops of rare treasures within strict backpack capacity and move budgets, groove to a custom-mastered looping boom-bap soundtrack, and inspect the underlying **Greedy**, **Mixed 0/1 + Fractional Dynamic Programming**, **BFS Shortest-Path**, and **Held-Karp Bitmask TSP** solvers in an optional **Behind the Game** academic lab.
 
 **Repository:** [https://github.com/ashmityadav102005-cpu/dungeon-loot-escape-new](https://github.com/ashmityadav102005-cpu/dungeon-loot-escape-new)
 
@@ -16,6 +16,7 @@ An interactive **Fantasy RPG Dungeon Crawler** combined with a **Design & Analys
 - [Overview & Problem Statement](#overview--problem-statement)
 - [Project Objectives](#project-objectives)
 - [Key Features & Gameplay Mechanics](#key-features--gameplay-mechanics)
+- [Soundtrack & Audio Architecture](#soundtrack--audio-architecture)
 - [Levels Overview](#levels-overview)
 - [Algorithms Implemented](#algorithms-implemented)
   - [1. Greedy Strategy (`greedy.js`)](#1-greedy-strategy-greedyjs)
@@ -29,7 +30,7 @@ An interactive **Fantasy RPG Dungeon Crawler** combined with a **Design & Analys
 - [Running Automated Tests](#running-automated-tests)
 - [Learning Outcomes](#learning-outcomes)
 - [Future Improvements](#future-improvements)
-- [Author & Acknowledgements](#author--acknowledgements)
+- [Team & Acknowledgements](#team--acknowledgements)
 
 ---
 
@@ -37,68 +38,82 @@ An interactive **Fantasy RPG Dungeon Crawler** combined with a **Design & Analys
 
 Classical Knapsack tutorials typically present **Fractional Knapsack** (solved optimally by Greedy) and **0/1 Knapsack** (solved optimally by Dynamic Programming) as isolated textbook exercises on flat arrays. In real spatial or resource-constrained decision systems, however, optimization problems often combine:
 
-1. **Mixed item constraints**: Both indivisible (`WHOLE`, 0/1) artifacts and portionable (`DIVISIBLE`, fractional) resources exist in the same instance.
-2. **Spatial routing constraints**: Items sit on a 2D grid with obstacles (walls), and collecting an item consumes movement budget along shortest paths from a starting tile to an exit tile.
+1. **Mixed item constraints**: Both indivisible (`WHOLE`, 0/1) relics and portionable (`DIVISIBLE`, fractional) treasures exist in the same vault.
+2. **Spatial routing constraints**: Chests sit on a 2D walled grid where reaching each chest and escaping to the exit portal consumes moves from a finite budget (`maxMoves`).
 
-If an agent simply applies Greedy value-to-weight sorting—or even unconstrained Dynamic Programming—without accounting for grid reachability and tour length within `maxMoves`, it either falls into **Greedy capacity traps** or picks **route-infeasible combinations** that leave the player stranded before reaching the exit.
+If a solver relies solely on value-to-weight density—or even unconstrained Dynamic Programming—without checking grid reachability and shortest-tour feasibility, it either falls into **Greedy capacity traps** or picks **route-infeasible combinations** that leave the explorer stranded before reaching the exit.
 
-**Dungeon Loot & Treasure Escape** turns this combined **Route-Constrained Mixed Knapsack Problem** into a playable RPG dungeon crawler paired with step-by-step algorithm visualizers and empirical runtime analytics.
+**Dungeon Loot & Treasure Escape** solves this **Route-Constrained Mixed Knapsack Problem** silently behind an accessible, zero-jargon dungeon adventure (`Home`, `Play`, `Levels`, `Rewards`), while exposing the exact solver internals inside an optional **Behind the Game** academic section.
 
 ---
 
 ## Project Objectives
 
-- Build an engaging, zero-dependency, browser-based dungeon crawler with responsive controls and fantasy RPG presentation.
-- Preserve strict separation between core game state ([`grid.js`](grid.js)), solver logic ([`greedy.js`](greedy.js), [`dp.js`](dp.js)), level schemas ([`levels.js`](levels.js)), and DOM presentation ([`ui.js`](ui.js), [`lab.js`](lab.js), [`analytics.js`](analytics.js)).
-- Instrument the **actual solver implementations** (without hardcoded results or synthetic tables) to power interactive Greedy playback, 0/1 DP table exploration, fractional sweeps, and Greedy vs. DP comparisons.
-- Enforce mathematical and algorithmic honesty:
-  - Correctly handle floating-point capacities/weights and mixed `WHOLE` + `DIVISIBLE` items.
-  - Eliminate silent bypassing of route feasibility on larger chest sets (`k > 14`), scaling exact Held-Karp bitmask DP up to `k <= 16` and using bounded Branch-and-Bound—or explicitly reporting `UNSUPPORTED_SCALE`—for larger constrained instances.
-  - Distinguish formal asymptotic complexity from empirical batched `performance.now()` browser timings.
+- Deliver an intuitive, beginner-friendly treasure-hunting game playable immediately with zero prior knowledge of algorithms.
+- Keep technical DAA explanations cleanly separated inside the optional **Behind the Game** view (`lab.js`, `analytics.js`), while running the real Greedy, Mixed DP, BFS, and Held-Karp solvers silently on every level.
+- Maintain strict modular separation between game state ([`grid.js`](grid.js)), solvers ([`greedy.js`](greedy.js), [`dp.js`](dp.js)), level schemas ([`levels.js`](levels.js)), audio ([`music.js`](music.js), [`sfx.js`](sfx.js)), persistence ([`storage.js`](storage.js)), and UI controllers ([`ui.js`](ui.js), [`lab.js`](lab.js), [`analytics.js`](analytics.js)).
+- Enforce mathematical and algorithmic rigor:
+  - Handle floating-point weights/capacities and mixed `WHOLE` + `DIVISIBLE` items accurately without backtracking drift.
+  - Prevent silent bypassing of route feasibility on larger chest sets (`k > 14`), scaling exact Held-Karp bitmask DP up to `k <= 16` and using bounded Branch-and-Bound—or explicitly reporting `UNSUPPORTED_SCALE`—on larger constrained instances.
+  - Distinguish theoretical asymptotic complexity from empirical batched `performance.now()` browser timings.
 
 ---
 
 ## Key Features & Gameplay Mechanics
 
-### 1. Tactical Dungeon Crawler (`Dungeon` View)
-- **Custom Adventurer Portrait & Fallback**: Renders `player.jpg` inside an ornate gold-rimmed token and HUD medallion, automatically falling back to an inline SVG explorer (`#i-player`) if the image fails to load.
-- **Multi-Input Movement**: Navigate using **Arrow Keys**, **WASD**, **adjacent floor/chest tile clicks**, or a responsive **Touch Directional Pad** (auto-shown on mobile or toggled permanently in Settings).
-- **Wall & Boundary Collision**: Stepping into stone masonry walls triggers a shake animation, collision toast, and audio feedback without consuming moves.
-- **Treasure Types & Discovery Dialog**:
-  - **Whole Relics (`WHOLE` / `0/1`)**: Must be taken in full (`Take Full`) or skipped (`Skip Chest`). The dialog computes fit status and remaining satchel capacity beforehand.
-  - **Divisible Treasures (`DIVISIBLE` / `%`)**: Include synchronized **Percentage Slider**, **Weight (`kg`) numeric input**, and quick presets (**`25%`**, **`50%`**, **`Max Fit`**) with live weight, score gain, and remaining satchel previews. Partially scooped chests remain on the grid with updated remaining weight and value.
+### 1. Player-First Home Screen & Onboarding (`Home` View)
+- **Adventure Entry Hub**: Clear **Play Game**, **How to Play**, **Choose Level**, and **Rewards** actions paired with level completion progress (`0 / 4 Completed`), a 4-step visual adventure guide, and an optional link to **Behind the Game**.
+- **Interactive Beginner Tutorial (`#tutorialOverlay`)**: A skippable 4-step visual walkthrough (*Explore the Dungeon*, *Two Types of Treasure*, *Check Your Bag & Moves*, *Escape Through the Portal*) shown automatically on a player's first run and reopened anytime via **Help** or **How to Play**.
+
+### 2. Dungeon Gameplay & Satchel HUD (`Play` View)
+- **Custom Adventurer Portrait & Fallback**: Displays `player.jpg` inside an ornate gold-rimmed token and HUD medallion, gracefully falling back to an inline SVG explorer (`#i-player`) if unavailable.
+- **Multi-Input Movement**: Explore using **Arrow Keys**, **WASD**, **adjacent tile clicks**, or the responsive **Touch Directional Pad** (auto-displayed on small screens or forced on desktop in Settings).
+- **Safe Confirmation & Collision Feedback**: Bumping stone walls triggers shake feedback and audio without wasting moves; clicking **Restart** when progress would be lost prompts `#confirmRestartOverlay` first.
+- **Simple Treasure Discovery & 3-Option Scoop Cards (`#chestOverlay`)**:
+  - **Whole Relics (`WHOLE`)**: Indivisible treasures taken completely (`Take Full`) or left behind (`Skip Chest`), showing fit status and remaining bag space beforehand.
+  - **Scoopable Loot (`DIVISIBLE`)**: Presents **three clean choice cards only — `25% Scoop`, `50% Scoop`, and `75% Scoop`** (no manual sliders or custom percent inputs inside chests), each previewing exact bag weight added, score earned, and remaining backpack room. Leftover chest fractions remain on the map for follow-up pickups.
 - **Win / Lose Conditions**:
-  - **Victory (`WON`)**: Reach the Emerald Exit Portal (`9`) with `>= 0` moves remaining to bank your collected score and trigger a post-run comparison against Greedy and Route-Aware DP.
-  - **Defeat (`LOST`)**: Exhausting `maxMoves` before stepping on the exit seals all loot in the vault (`0` banked escape score).
+  - **Victory (`WON`)**: Reach the glowing green Exit Portal (`9`) with `>= 0` moves left to bank your score, unlock badges, and see a quick comparison against **Quick Treasure Hunt** (Greedy) and **Smart Treasure Hunt** (DP).
+  - **Defeat (`LOST`)**: Running out of moves before reaching the exit seals the loot in the vault (`0` banked escape score).
 
-### 2. Adventure Map (`Adventure Map` View)
-- Card-based realm selector displaying each level's realm subtitle, difficulty tier, description, chest count, satchel capacity, move limit, DP optimal target, personal best score, and completion badge (`Optimal Cleared`, `Cleared`, or `Unexplored`).
+### 3. Level Selection (`Levels` View)
+- **"Choose Your Dungeon" Vault Map**: Displays each level's realm subtitle, player difficulty (`Easy`, `Medium`, `Challenging`, `Expert`), description, treasure count, bag limit, move budget, personal best vs. top score, and status badge (`Top Haul!`, `Completed`, or `New`).
 
-### 3. Interactive Algorithm Lab (`Algorithm Lab` View)
-- Runs directly on any canonical level or user-defined **Custom Sandbox** items & capacity, with a toggle between **Route-Constrained (BFS + Held-Karp Moves)** and **Classic Knapsack (Capacity Only)**:
-  - **A. Greedy Visualizer**: Sorted `value/weight` table, `Prev / Play / Pause / Next / Reset` step controls, active item highlighting, remaining capacity gauge, and plain-language rationale per decision.
-  - **B. Dynamic Programming Table**: Interactive `(n+1) x (W+1)` 0/1 matrix with clickable cells, active cell and dependency highlighting (`dp[i-1][w]` vs `val[i] + dp[i-1][w - wt[i]]`), backtracking path visualization, Mixed Knapsack fractional sweep table (`x = 0..W`), and Held-Karp feasible subset table.
-  - **C. Greedy vs DP Comparison**: Side-by-side cards, identical-input evaluation, custom SVG bar comparison chart, complexity readout, and dynamic algorithmic explanation of ties or score gaps.
+### 4. Adventurer Rewards (`Rewards` View)
+- **8 Unlockable Badges**: Evaluated from real gameplay milestones and persisted locally via `localStorage` (`dungeon_loot_rpg_v2`, with in-memory fallback): `First Escape`, `Master Loot Collector`, `Perfect Escape`, `Smart Strategist`, `Swift Explorer`, `Treasure Hunter`, `Grand Vault Champion`, and `Curious Explorer`.
 
-### 4. Performance Analytics & Achievements (`Analytics` & `Achievements` Views)
-- **Empirical Micro-Benchmarks**: Performs `5` JIT warm-up runs followed by batched `performance.now()` measurements (`25` samples) to compute median and min–max execution times for Greedy, BFS + Held-Karp Route Planning, and Mixed DP.
-- **SVG Visual Charts**: Score & Capacity Comparison chart and Cross-Realm Score Profile chart.
-- **8 Unlockable Achievements**: Persisted locally via `localStorage` (`dungeon_loot_rpg_v2`) with an in-memory fallback (`First Escape`, `Optimal Collector`, `Perfect Escape`, `Greedy Challenger`, `Efficient Explorer`, `Treasure Hunter`, `Master Strategist`, `Algorithm Scholar`).
+### 5. Optional DAA Explorer (`Behind the Game` View)
+- Separates formal CS tooling into four inspectable sub-tabs runnable across any vault or user-built **Custom Sandbox** (toggling **Find Your Route + Bag Limit** vs. **Bag Limit Only**):
+  - **Quick vs Smart Comparison**: Side-by-side results comparing Greedy and DP on identical inputs with custom SVG bar comparison charts and natural-language explanations.
+  - **Quick Hunt (Greedy) Steps**: Value-to-weight sorted table with `Prev / Play / Pause / Next / Reset` step playback and per-item decision reasoning.
+  - **Smart Hunt (DP Table)**: Clickable `(n+1) x (W+1)` DP matrix highlighting the active cell, inclusion/exclusion dependencies, backtracking selections, fractional sweeps (`x = 0..W`), and Held-Karp feasible tours.
+  - **Speed & Benchmarks**: Executes `5` JIT warm-up runs followed by `25` batched `performance.now()` samples to report median and min–max timing across Greedy, BFS + Held-Karp Route Planning, and Mixed DP alongside SVG comparison charts.
 
-### 5. Settings, Audio & Accessibility
-- **Web Audio Synthesizer (`sfx.js`)**: Procedural sound effects for footsteps, wall bumps, chest openings, full takes, scoops, victory fanfare, defeat chord, and achievement unlocks (with mute toggle).
-- **Accessibility & Preferences**: Keyboard navigation, `Escape` modal dismissal, ARIA roles/labels (`grid`, `dialog`, `progressbar`, `tablist`), `prefers-reduced-motion` support plus manual motion override, torchlight toggle, optional Route Oracle move-distance hints, and two-step progress reset.
+---
+
+## Soundtrack & Audio Architecture
+
+Dungeon Loot & Treasure Escape pairs a moody background loop with distinct procedural gameplay sound effects:
+
+- **Boom-Bap Background Soundtrack (`music.js` + `music/`)**:
+  - Uses `music/dungeon-theme.ogg` (`~178 kbps` Vorbis, primary for gapless `<audio loop>` playback) and `music/dungeon-theme.mp3` (`~192 kbps` MP3 fallback), mastered at `132.09s` (`~2m 12s`) from CC0-1.0 public-domain instrumental source `last-call-in-c-minor` ([`btahir/open-lofi`](https://github.com/btahir/open-lofi)).
+  - **Zero Vocals & Seamless Looping**: Circularly crossfaded across beat/bar boundaries and leveled (`-14.9 LUFS`, `1.7 LU` range) to eliminate abrupt spikes or gaps, with warm low-end presence (`+3.5 dB` shelf around `95 Hz`) and subtle vintage roll-off + mid pocket (`-2.2 dB @ 1.6 kHz`) so drums and bass keep their punch at low volume while SFX remain clear.
+  - **Low-Volume Default & Mixing**: Starts automatically on the user's first interaction at **`18%` (`0.18`)** with a gentle `450ms` fade-in.
+- **Procedural Sound Effects (`sfx.js`)**:
+  - Synthesizes crisp Web Audio chimes for footsteps, wall bumps, chest openings, full takes, scoops, victory fanfares, defeats, and achievement unlocks, and gently ducks background music (`DungeonMusic.duck`) during celebratory/defeat stingers.
+- **Synchronized Controls (`index.html`, `ui.js`, `storage.js`)**:
+  - Top-bar `.music-control` pill (`Music` / `Muted` button + live volume range slider + `%` badge) alongside an independent `SFX On` / `SFX Off` toggle, synced bidirectionally with the **Game Settings** modal (`Background Music`, `Music Volume`, `Sound Effects`, visual animations, reduced motion, torchlight, touch arrows, path helper, and two-step progress reset).
 
 ---
 
 ## Levels Overview
 
-| Level | Realm Name | Difficulty | Grid | Capacity | Move Limit | Greedy Score | DP Optimal | DAA Lesson Demonstrated |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **1** | **Fractional Dungeon** (`Sunless Vestibule`) | Apprentice | `10x10` | `10 kg` | `40` | `44` | `44` | Greedy choice matches DP when leftover capacity is filled by divisible items. |
-| **2** | **Greedy Trap Vault** (`Vault of False Ratios`) | Tactician | `10x10` | `10 kg` | `40` | `30` | `48` | Classic 0/1 trap: Dragon Treasure (`6 kg, 30 pts`, ratio `5.0`) blocks Silver + Gold Chests (`5+5 kg, 48 pts`). |
-| **3** | **Alchemist's Citadel** (`Mixed-Knapsack Sanctum`) | Archmage | `10x10` | `14 kg` | `38` | `57.5` | `63` | Mixed-knapsack trap: Greedy locks `9 kg` into Runed Monolith + `5 kg` powder (`57.5`), while DP pairs twin `6 kg` whole relics + `2 kg` powder (`63`). |
-| **4** | **Gauntlet of Time** (`Route-Constrained Catacombs`) | Grandmaster | `11x11` | `12 kg` | `18` | `42` | `61` | Spatial route constraint: Unconstrained DP scores `73` pts but exceeds `18` moves; Greedy grabs the northern Archon Relic (`42`), while Held-Karp + DP finds the `12`-move southern corridor (`61`). |
+| Level | Player Title (Internal Name) | Difficulty | Grid | Capacity | Move Limit | Greedy Score | DP Optimal | DAA Lesson Demonstrated |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **1** | **The Sunless Vestibule** (`Fractional Dungeon`) | Easy | `10x10` | `10 kg` | `40` | `44` | `44` | Greedy choice matches DP when leftover capacity is filled by scoopable items. |
+| **2** | **The Twin-Chest Vault** (`Greedy Trap Vault`) | Medium | `10x10` | `10 kg` | `40` | `30` | `48` | Classic `0/1` trap: Dragon Treasure (`6 kg, 30 pts`, ratio `5.0`) blocks Silver + Gold Chests (`5+5 kg, 48 pts`). |
+| **3** | **The Alchemist's Citadel** (`Alchemist's Citadel`) | Challenging | `10x10` | `14 kg` | `38` | `57.5` | `63` | Mixed-knapsack trap: Greedy locks `9 kg` into Runed Monolith + `5 kg` powder (`57.5`), while DP pairs twin `6 kg` whole relics + `2 kg` powder (`63`). |
+| **4** | **The Race Against Time** (`Gauntlet of Time`) | Expert | `11x11` | `12 kg` | `18` | `42` | `61` | Spatial route constraint: Unconstrained DP scores `73` pts but exceeds `18` moves; Greedy grabs the northern Archon Relic (`42`), while Held-Karp + DP finds the `12`-move southern corridor (`61`). |
 
 ---
 
@@ -114,7 +129,7 @@ Implemented in `window.solveGreedy(items, maxCapacity, opts)`:
    - Takes `WHOLE` items only if `weight <= remaining + EPS` (`TAKE_FULL` vs `SKIP_OVERWEIGHT`).
    - Takes `fraction = Math.min(1, remaining / weight)` for `DIVISIBLE` items (`TAKE_FULL` or `TAKE_FRACTION`).
    - If `opts.isFeasible` is provided, tests `opts.isFeasible(picked.concat(item))` before committing (`SKIP_ROUTE` if infeasible).
-5. Records full step-by-step trace data in `steps[]` for the Algorithm Lab.
+5. Records step-by-step trace data in `steps[]` for the **Behind the Game** visualizer.
 
 ### 2. Mixed 0/1 & Fractional Dynamic Programming (`dp.js`)
 Implemented in `window.solveDP(items, maxCapacity, opts)` and `knapsack(items, capacity, opts)`:
@@ -126,7 +141,7 @@ Implemented in `window.solveDP(items, maxCapacity, opts)` and `knapsack(items, c
      ```text
      dp[i][w] = max(dp[i - 1][w], value[i - 1] + dp[i - 1][w - weight[i - 1]])
      ```
-     Using `choice[i][w]` eliminates floating-point comparison issues during backtracking.
+     Using `choice[i][w]` prevents floating-point comparison errors during backtracking.
 4. **Mixed Knapsack Sweep**:
    - Evaluates Pareto weight thresholds `x` (`0 <= x <= W`) where `dp[n][x]` captures the best `WHOLE`-item packing within `x / scale` kg, and `fractionalFillSorted` fills the leftover room `(W - x) / scale` (or `capacity - actualWholeWeight` under coarse scaling) greedily using `DIVISIBLE` items.
    - Reconstructs optimal `WHOLE` items from `choice`, appends chosen `DIVISIBLE` fractions and `free` items, and captures cell transitions, sweeps, and backtracking steps when `opts.trace` is enabled.
@@ -144,9 +159,9 @@ Implemented in `window.buildRoutePlan(level)` and integrated with `solveDP`:
    - **Fast Path**: If `minTotal[(1 << k) - 1] <= maxMoves`, all reachable chests can be visited in one tour, so a single `knapsack` pass on all `k` items is exact.
    - **Route-Constrained Path**: Otherwise, `solveDP` finds all **inclusion-maximal feasible subsets** (`minTotal[mask] <= maxMoves` with no feasible superset), evaluates `knapsack` on each maximal subset, and picks the highest score (breaking ties by fewer tour moves).
 4. **Scalable Exact Branch-and-Bound (`k > 16`)**:
-   - `exactTspBnB` checks whether all `k` chests (or any candidate subset `> 16`) fit within `maxMoves` using nearest-neighbor upper bounds and outgoing-edge lower bounds.
+   - `exactTspBnB` checks whether all `k` chests fit within `maxMoves` using nearest-neighbor upper bounds and outgoing-edge lower bounds.
    - If the route constraint binds on `k > 16`, `solveLargeRouteKnapsack` runs Branch-and-Bound with fractional-knapsack upper-bound pruning within a budget of `250,000` states / `300 ms`.
-   - If the budget is exceeded—or if a custom `opts.isFeasible` callback without a `routePlan` has `> 14` items—`solveDP` returns `status: "UNSUPPORTED_SCALE"`, `exact: false`, `maxScore: null` rather than returning an unconstrained knapsack solution as route-feasible.
+   - If the budget is exceeded—or if a custom `opts.isFeasible` callback without a `routePlan` has `> 14` items—`solveDP` returns `status: "UNSUPPORTED_SCALE"`, `exact: false`, `maxScore: null` instead of returning an unconstrained knapsack solution as route-feasible.
 
 ### 4. Complexity Summary
 
@@ -163,11 +178,12 @@ Implemented in `window.buildRoutePlan(level)` and integrated with `solveDP`:
 
 ## Technology Stack
 
-- **Markup & Layout**: HTML5 (`index.html`), semantic ARIA landmarks (`tablist`, `grid`, `dialog`, `progressbar`)
+- **Markup & Layout**: HTML5 (`index.html`), semantic ARIA landmarks (`tablist`, `grid`, `dialog`, `radiogroup`, `progressbar`)
 - **Styling & Theme**: Vanilla CSS3 (`style.css`) with CSS Custom Properties, CSS Grid/Flexbox, responsive media queries, and `prefers-reduced-motion` support
-- **Vector Artwork & Data Visualization**: Inline SVG symbols and programmatically generated SVG charts (`analytics.js`)
-- **Application & Algorithm Logic**: Modular Vanilla JavaScript (`levels.js`, `greedy.js`, `dp.js`, `grid.js`, `storage.js`, `sfx.js`, `analytics.js`, `lab.js`, `ui.js`) using UMD-style `(root)` IIFE modules compatible with both browser globals and Node.js `require()`
-- **Browser APIs**: Web Audio API (`sfx.js`), `localStorage` (`storage.js`), `performance.now()` (`analytics.js`)
+- **Vector Artwork & Charts**: Inline SVG symbols and programmatically generated SVG comparison charts (`analytics.js`)
+- **Application & Algorithm Logic**: Modular Vanilla JavaScript (`levels.js`, `greedy.js`, `dp.js`, `grid.js`, `storage.js`, `sfx.js`, `music.js`, `analytics.js`, `lab.js`, `ui.js`) using UMD-style `(root)` IIFE modules compatible with both browsers and Node.js `require()`
+- **Browser APIs**: HTML5 `<audio>` (`music.js`), Web Audio API (`sfx.js`), `localStorage` (`storage.js`), `performance.now()` (`analytics.js`)
+- **Audio Assets**: CC0-1.0 boom-bap instrumental loop mastered to `.ogg` (Vorbis) + `.mp3` (`music/dungeon-theme.*`)
 - **Typography**: Google Fonts (`Cinzel`, `Plus Jakarta Sans`, `JetBrains Mono`) with local serif/sans/monospace fallbacks
 - **Testing**: Node.js built-in `assert` & `path` (`tests/run-tests.js`)
 
@@ -179,11 +195,11 @@ Implemented in `window.buildRoutePlan(level)` and integrated with `solveDP`:
 
 | Screen / Feature | Placeholder Path | Recommended Capture Focus |
 | :--- | :--- | :--- |
-| **Main Dungeon & HUD** | `docs/screenshots/dungeon-gameplay.png` | Stone masonry grid, wall torches, chests, exit portal, `player.jpg` avatar, objectives, and satchel inventory |
-| **Treasure Discovery Modal** | `docs/screenshots/treasure-modal.png` | `DIVISIBLE` scoop slider/weight sync or `WHOLE` 0/1 capacity preview |
-| **Adventure Map** | `docs/screenshots/adventure-map.png` | 4 realm cards showing difficulty tiers, capacities, move limits, and completion badges |
-| **Algorithm Lab (DP & Greedy)** | `docs/screenshots/algorithm-lab.png` | Interactive DP matrix with active/dependency/backtrack highlights and fractional sweep table |
-| **Performance Analytics** | `docs/screenshots/analytics-dashboard.png` | KPI cards, SVG comparison charts, and Complexity vs. Median Runtime table |
+| **Home Screen & Guide** | `docs/screenshots/home-screen.png` | Player-first welcome hero, Play Game CTA, 4-step guide cards, and top-bar audio controls |
+| **Main Dungeon & HUD** | `docs/screenshots/dungeon-gameplay.png` | Stone masonry grid, wall torches, chests, exit portal, `player.jpg` avatar, goals, and satchel |
+| **Treasure Discovery Modal** | `docs/screenshots/treasure-modal.png` | 3-option `25%` / `50%` / `75%` scoop cards or `WHOLE` 0/1 relic capacity preview |
+| **Vault Map & Rewards** | `docs/screenshots/levels-and-rewards.png` | Dungeon difficulty cards and unlockable adventurer reward badges |
+| **Behind the Game (DAA & Benchmarks)** | `docs/screenshots/behind-the-game.png` | Quick vs Smart comparison, interactive DP table, and 25x median benchmark charts |
 
 ---
 
@@ -191,18 +207,22 @@ Implemented in `window.buildRoutePlan(level)` and integrated with `solveDP`:
 
 ```text
 Dungeon-custom-player/
-├── index.html          # Multi-view SPA markup, SVG symbol library, and modal dialogs
-├── style.css           # Fantasy RPG dark-stone/gold theme, grid tiles, and responsive rules
+├── index.html          # Multi-view SPA markup, SVG symbol library, tutorial & modal dialogs
+├── style.css           # Fantasy RPG dark-stone/gold theme, scoop cards, audio controls, responsive rules
 ├── player.jpg          # Custom adventurer portrait (with SVG explorer fallback)
-├── levels.js           # Canonical level schemas (Levels 1–4) and chest metadata
+├── levels.js           # Canonical level schemas (Levels 1–4), player-facing labels, and chest metadata
 ├── greedy.js           # Greedy ratio solver + step-by-step trace instrumentation
 ├── dp.js               # Mixed 0/1 + fractional DP solver, BFS distances, Held-Karp & TSP B&B
 ├── grid.js             # DungeonEngine core state machine, validation, movement, and win/loss rules
-├── storage.js          # localStorage persistence for settings, level records, and achievements
-├── sfx.js              # Web Audio API procedural sound effects synthesizer
-├── analytics.js        # Achievement rules, batched median micro-benchmarks, and SVG chart builders
-├── lab.js              # Interactive Algorithm Lab controller (Greedy, DP, Comparison, Sandbox)
-├── ui.js               # Main UI controller, board renderer, chest/end/settings modals, and input handling
+├── storage.js          # localStorage persistence for audio/visual settings, tutorial state, records, rewards
+├── sfx.js              # Web Audio API procedural sound effects synthesizer + fanfare music ducking
+├── music.js            # Seamless looping background soundtrack controller (18% default, fade-in, mute/volume)
+├── analytics.js        # Reward achievement rules, batched median micro-benchmarks, SVG chart builders
+├── lab.js              # Behind the Game interactive visualizer controller (Compare, Greedy, DP, Analytics, Sandbox)
+├── ui.js               # Main UI controller, Home/Tutorial/Board/Scoop/Restart/End/Settings interactions
+├── music/
+│   ├── dungeon-theme.ogg   # Mastered boom-bap instrumental loop (Vorbis, gapless primary source)
+│   └── dungeon-theme.mp3   # Mastered boom-bap instrumental loop (MP3 fallback source)
 ├── tests/
 │   └── run-tests.js    # Automated Node.js test suite for levels, solvers, route planner, and engine
 └── README.md           # Project documentation
@@ -221,7 +241,7 @@ cd dungeon-loot-escape-new
 ```
 
 ### 2. Serve Locally over HTTP
-Serving via a lightweight local HTTP server is recommended so `player.jpg`, fonts, and `localStorage` behave consistently across browsers.
+Serving via a lightweight local HTTP server is recommended so audio playback, `player.jpg`, fonts, and `localStorage` behave consistently across browsers.
 
 **Using Python 3:**
 ```bash
@@ -251,6 +271,7 @@ node tests/run-tests.js
 
 ## Learning Outcomes
 
+- **Player-Centered Game Architecture**: Separating beginner-friendly gameplay flows (`Home`, visual tutorial, 3-card scoop UX, synced audio) cleanly from formal academic instrumentation (`Behind the Game`).
 - **Algorithmic Trade-offs**: Concrete understanding of why Greedy ratio selection excels on fractional inputs yet fails on `0/1` and mixed knapsack traps.
 - **State-Space Modeling**: Formulating mixed discrete/continuous problems (`0/1` DP table + fractional remainder sweep) and spatial routing constraints (`BFS` + `Held-Karp` bitmask DP + `Branch-and-Bound` pruning).
 - **Numerical & Engineering Rigor**: Avoiding floating-point drift during DP backtracking (`Uint8Array` choice table), integer weight scaling (`MAX_CELLS`), and refusing to disguise intractable instances as exact solutions.
@@ -260,14 +281,19 @@ node tests/run-tests.js
 
 ## Future Improvements
 
-- **Visual Optimal Tour Overlay**: Animate the Held-Karp shortest chest-visiting path directly onto the dungeon grid as a post-run or Route Oracle overlay.
+- **Visual Optimal Tour Overlay**: Animate the Held-Karp shortest chest-visiting path directly onto the dungeon grid as an optional post-run overlay.
 - **Custom Map & Level Editor**: Allow users to paint walls, place chests, set capacities/move budgets, and export/import custom level JSON schemas.
 - **Web Worker Solver Offloading**: Move large `k > 16` Branch-and-Bound computations into a background Web Worker so heavier graphs never block UI rendering.
 - **Procedural Dungeon Generator**: Generate solvable random mazes with verified greedy-trap or route-constrained chest placements.
 
 ---
 
-## Author & Acknowledgements
+## Team & Acknowledgements
 
-- **Author:** Ashmit Yadav ([ashmityadav102005-cpu](https://github.com/ashmityadav102005-cpu) · `ashmityadav102005@gmail.com`)
-- **Acknowledgements:** Built as an academic Design & Analysis of Algorithms (DAA) and interactive web engineering project using standard browser Web APIs (`Web Audio API`, `localStorage`, `Performance API`), inline SVG graphics, and [Google Fonts](https://fonts.google.com/) (`Cinzel`, `Plus Jakarta Sans`, `JetBrains Mono`).
+### Team Members
+- **Ashmit Yadav** ([ashmityadav102005-cpu](https://github.com/ashmityadav102005-cpu) · `ashmityadav102005@gmail.com`)
+- **Lakshya Bhatodra**
+- **Abhijeet Singh**
+
+### Acknowledgements
+Built as a Design & Analysis of Algorithms (DAA) and interactive web engineering project using standard browser APIs (`HTML5 Audio`, `Web Audio API`, `localStorage`, `Performance API`), inline SVG artwork, [Google Fonts](https://fonts.google.com/) (`Cinzel`, `Plus Jakarta Sans`, `JetBrains Mono`), and CC0-1.0 public-domain instrumental audio (`last-call-in-c-minor` via [`btahir/open-lofi`](https://github.com/btahir/open-lofi)) mastered for seamless looping.
